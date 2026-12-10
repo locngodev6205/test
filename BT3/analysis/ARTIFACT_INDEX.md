@@ -15,3 +15,7 @@
 ## Trực quan hóa bổ sung
 
 Bổ sung [hội tụ Gaussian EM](../outputs/09_gmm_convergence), [phân bố nguyên âm](../outputs/10_vowel_distributions), [script](../scripts/lecturer_visuals.py), [checklist](LECTURER_REQUIREMENTS_CHECKLIST.md) và [khối README nộp bài](SUBMISSION_README_HEADER.md).
+
+## Trình chiếu và bảo vệ
+
+[PowerPoint](../presentation/BT3_PRESENTATION.pptx) · [PDF](../presentation/BT3_PRESENTATION.pdf) · [Hướng dẫn từng slide](../presentation/BT3_PRESENTATION_GUIDE.md) · [Preview](../presentation/previews) · [Tệp dựng](../presentation/source). Các slide dùng số liệu và biểu đồ BT3 đã lưu.
