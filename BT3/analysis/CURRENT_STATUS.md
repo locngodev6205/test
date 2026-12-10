@@ -1,0 +1,7 @@
+# Trạng thái ngày 10/12/2026
+
+Đã hoàn tất baseline FFT, đối chứng MFCC/Mean, GMM-HMM, đặc trưng động, lưới 27 cấu hình, đánh giá lại Test và các nghiên cứu Magnitude/Power và DCT. Cấu hình BT3 khóa trên Train là 13 MFCC, 4 trạng thái, 1 Gaussian, CV 89,29%, Test 63/70 (90,00%). C1 cố định 3 trạng thái đạt 65/70 trên Test đã sử dụng. [Tệp khóa](../results/locked.json) · [So sánh](../results/summary.csv)
+
+DCT Study ghi nhận Log-Mel 26 đạt 129/140 CV, nhưng chưa đánh giá nhánh đó trên một tập Test độc lập. Chưa hoàn thành đối chứng K-means và chưa xác nhận khả năng tổng quát trên corpus khác. [Hạn chế](KNOWN_ISSUES.md)
+
+Snapshot lấy từ workspace BT3 cạnh BT1 tại HEAD nguồn 8e1846b, gồm các tệp BT3 chưa commit ở repo nguồn.

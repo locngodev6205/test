@@ -1,0 +1,13 @@
+# Danh mục sản phẩm của snapshot ngày 10/12/2026
+
+| Sản phẩm | Vị trí | Nguồn và mục đích |
+|---|---|---|
+| Hướng dẫn và báo cáo | [README](../README.md), [REPORT](../REPORT.md) | Quy trình chạy và diễn giải thực nghiệm |
+| Triển khai và notebook | [src](../src), [scripts](../scripts), [notebooks](../notebooks) | Pipeline, công cụ xuất và tám giai đoạn |
+| Cấu hình và môi trường | [config](../config.json), [requirements](../requirements.txt), [environment](../results/environment.json) | Tái lập |
+| Dự đoán, ma trận và lưới | [results](../results) | run.py, fold, score, EM và diagnostics |
+| Tham số đã huấn luyện | [models](../models) | run.py, NPZ |
+| Hình toàn bộ BT3 | [outputs](../outputs), [canvas](../BT3_Experiments.excalidraw) | Khảo sát baseline tới HMM và đối chứng phổ |
+| Magnitude/Power | [đối chứng phổ](../outputs/08_magnitude_vs_power) | compare_mel_input.py, CSV, biểu đồ và NPZ |
+| DCT và PCA | [DCT Study](../DCT_Study), [notebook](../DCT_Study/DCT_Visualization.ipynb) | Giải thích 26 hệ số và đối chứng HMM |
+| Đề và dữ liệu | [tổng quan](PROJECT_OVERVIEW.md), [dataset](DATASET_SUMMARY.md) | Mô tả dữ liệu và tài liệu tham chiếu |
