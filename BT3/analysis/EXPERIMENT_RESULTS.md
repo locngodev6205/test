@@ -1,5 +1,7 @@
 # Kết quả thực nghiệm
 
+> **Phiên bản hiện hành** dùng frame 25 ms (400 mẫu), hop 10 ms (160 mẫu), overlap 60%. Mô hình được chọn trên 7 fold Train là MFCC+Delta 26 chiều, 4 state, 1 Gaussian/state. Kết quả CV 124/140 (88,57%) và Test 58/70 (82,86%). Test đã được sử dụng trước đó. Xem [đối chứng framing](../experiments/framing_comparison/README.md), gồm khóa, mô hình, CSV, đồ thị và cách tái lập baseline. Các số liệu 10 ms / 2,5 ms bên dưới mô tả phiên bản lịch sử.
+
 Train có 140 WAV từ 28 người. CV chia 7 fold tách speaker, mỗi fold 20 WAV. Test có 70 WAV từ 14 người và đã được dùng ở BT1. Mô hình D được re-train trên toàn Train sau khi khóa siêu tham số. [Fold](../results/folds.csv) · [Lưới 27 tổ hợp](../results/hmm_grid.csv) · [Khóa](../results/locked.json)
 
 | Nhánh | CV | Test |

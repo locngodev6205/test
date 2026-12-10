@@ -1,5 +1,7 @@
 # Đối chứng C1 · phổ biên độ và phổ công suất
 
+
+> Đối chứng này sử dụng framing lịch sử 10 ms / 2,5 ms.
 Bài CITA 2021 mô tả áp dụng dãy bộ lọc Mel lên phổ biên độ FFT rồi lấy log cơ số 10 và DCT. Thực nghiệm ở đây lấy đúng lựa chọn **đầu vào Mel** đó để kiểm tra trong BT3. [CITA 2021, mục 2, trang 3 PDF và Hình 2](<../../../../Tai lieu tham khao/CITA_SoSanhPhuongPhapDuongBaoPhovaPhuongPhapAnhPhoTrongTimKiemAmNhac_NKDuy_2021.pdf#page=3>)
 
 | Nhánh | Đầu vào của Mel Filter Bank | CV 7 fold | SD giữa các fold | Test đối chứng |

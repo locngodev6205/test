@@ -12,11 +12,19 @@ from scipy.io import wavfile
 HERE = Path(__file__).resolve().parent
 SPLITS = {"Train": "NguyenAmHuanLuyen-16k", "Test": "NguyenAmKiemThu-16k"}
 LABELS = tuple("aeiou")
-FS, FRAME, HOP = 16000, 160, 40
+FS = 16000
+LEGACY_FRAMING = (160, 40)
+
+def framing(config):
+    values = tuple(config.get(key, default) * FS / 1000 for key, default in
+                   (("frame_size_ms", 10), ("frame_shift_ms", 2.5)))
+    if any(not v.is_integer() or v < 1 for v in values) or values[1] > values[0]:
+        raise ValueError("Frame/hop cần là số mẫu nguyên dương và hop ≤ frame")
+    return tuple(map(int, values))
+
 ENDPOINT_HOP = 160
 RELATIVE_BASELINE_FRAME = 400
 FFTS = (512, 1024, 2048)
-WINDOW = np.hamming(FRAME)
 ENDPOINT_FRAME = 480  # 30 ms, Time-domain lab §3, pp. 8–9.
 ENDPOINT_WINDOW = np.hamming(ENDPOINT_FRAME)
 METHOD = "lab_mean_energy"
@@ -70,7 +78,7 @@ def load_split(root, split):
     return records
 
 
-def segment(signal, shift_middle=0, *, method=METHOD, remove_dc=True):
+def segment(signal, shift_middle=0, *, method=METHOD, remove_dc=True, frame_spec=None):
     """Dải nguyên âm và khung FFT, với biên phải loại trừ."""
     x = signal - signal.mean() if remove_dc else signal
     if method == METHOD:
@@ -107,13 +115,20 @@ def segment(signal, shift_middle=0, *, method=METHOD, remove_dc=True):
     left = int(np.clip(left + shift_middle, 0, len(x) - width))
     right = left + width
     stable = x[left:right]
-    missing = max(0, FRAME - len(stable))
+    if frame_spec is None:
+        import json
+        frame_spec = framing(json.loads((HERE.parent/"config.json").read_text()))
+    frame, hop = frame_spec
+    missing = max(0, frame - len(stable))
+    if missing and frame_spec != LEGACY_FRAMING:
+        raise ValueError(f"Vùng giữa {len(stable)} mẫu ngắn hơn frame {frame} mẫu")
+
     if missing:
         frames = np.pad(stable, (0, missing))[None, :]
         frame_starts = np.array([left])
     else:
-        offsets = np.arange(0, len(stable) - FRAME + 1, HOP)
-        frames = np.lib.stride_tricks.sliding_window_view(stable, FRAME)[offsets]
+        offsets = np.arange(0, len(stable) - frame + 1, hop)
+        frames = np.lib.stride_tricks.sliding_window_view(stable, frame)[offsets]
         frame_starts = left + offsets
     return Segment(x, starts, energy, threshold, length, active, (start, end), (left, right),
                    frame_starts, frames, missing)
@@ -131,12 +146,13 @@ def frame_gain(seg, normalize):
     return rms
 
 
-def magnitude_frames(seg, nfft, normalize, window=WINDOW):
-    windowed = seg.frames / frame_gain(seg, normalize) * window
+def magnitude_frames(seg, nfft, normalize, window=None):
+    taper = np.hamming(seg.frames.shape[1]) if window is None else window
+    windowed = seg.frames / frame_gain(seg, normalize) * taper
     return np.abs(np.fft.fft(windowed, n=nfft, axis=1))
 
 
-def feature(seg, nfft, normalize, window=WINDOW):
+def feature(seg, nfft, normalize, window=None):
     return magnitude_frames(seg, nfft, normalize, window).mean(axis=0)
 
 
@@ -149,7 +165,7 @@ def classify(features, prototypes):
     return np.asarray(LABELS)[np.argmin(d, axis=1)], d
 
 
-def feature_matrix(segments, nfft, normalize, window=WINDOW):
+def feature_matrix(segments, nfft, normalize, window=None):
     return np.stack([feature(seg, nfft, normalize, window) for seg in segments])
 
 
@@ -163,4 +179,3 @@ def leave_one_speaker_out(features, records, queries=None):
         prototypes = centroids(features[~held], labels[~held])
         predictions[held], _ = classify(queries[held], prototypes)
     return predictions
-

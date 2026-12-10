@@ -1,5 +1,7 @@
 # Đối chiếu yêu cầu giảng viên
 
+> **Phiên bản hiện hành** dùng frame 25 ms (400 mẫu), hop 10 ms (160 mẫu), overlap 60%. Mô hình được chọn trên 7 fold Train là MFCC+Delta 26 chiều, 4 state, 1 Gaussian/state. Kết quả CV 124/140 (88,57%) và Test 58/70 (82,86%). Test đã được sử dụng trước đó. Xem [đối chứng framing](../experiments/framing_comparison/README.md), gồm khóa, mô hình, CSV, đồ thị và cách tái lập baseline. Các số liệu 10 ms / 2,5 ms bên dưới mô tả phiên bản lịch sử.
+
 Đề cuối kỳ lưu tại workspace (tệp Word có tiền tố K23KTMT) là căn cứ xác nhận yêu cầu EM, slide PDF và thời lượng. Thông báo gốc ngày 05/12 chưa có trong các tệp đã kiểm tra. Các mục từ thông báo được đối chiếu theo mô tả nhiệm vụ; mức bắt buộc của từng mục cần xác nhận trên Teams khi nguồn chưa rõ.
 
 | Nội dung | Mức áp dụng | Trạng thái | Bằng chứng và việc còn lại |

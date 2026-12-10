@@ -5,6 +5,14 @@ import logging
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+EXPERIMENT = ROOT / "experiments/framing_comparison"
+PROFILES = {"25ms": ("config.json", "proposed_25ms_10ms"),
+            "10ms": ("config_10ms_2_5ms.json", "baseline_10ms_2_5ms")}
+
+
+def profile(name):
+    config, folder = PROFILES[name]
+    return json.loads((ROOT / config).read_text()), EXPERIMENT / folder
 
 
 def main():
@@ -12,12 +20,13 @@ def main():
     cases = (ROOT.parent / "Dataset_vowels", ROOT.parent.parent / "Dataset_vowels")
     parser.add_argument("--data", type=Path, default=next((p for p in cases if p.is_dir()), cases[0]))
     parser.add_argument("--phase", choices=("train", "test", "figures", "all"), default="all")
+    parser.add_argument("--profile", choices=PROFILES, default="25ms")
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
-    config = json.loads((ROOT / "config.json").read_text())
-    results = ROOT / "results"
-    models = ROOT / "models"
-    results.mkdir(exist_ok=True)
+    config, target = profile(args.profile)
+    results = target / "results"
+    models = target / "models"
+    results.mkdir(parents=True, exist_ok=True)
     models.mkdir(exist_ok=True)
     logging.getLogger("hmmlearn.base").setLevel(logging.ERROR)
     from src import evaluation as ev
@@ -37,11 +46,7 @@ def main():
         if ev.signature(test) != previous["test"]["sha256"]:
             raise ValueError("Test đã đổi kể từ lúc tạo báo cáo. Chạy phase test trước.")
     from src.visualization import all_figures
-    all_figures(ROOT, train, test, lock)
-    from scripts.generate_excalidraw import generate
-    generate(ROOT)
-    from scripts.write_report import main as write_report
-    write_report()
+    all_figures(target, train, test, lock)
     scores = json.loads((results / "metrics.json").read_text())
     print({key: (r["correct"], r["total"]) for key, r in scores.items()}, flush=True)
 

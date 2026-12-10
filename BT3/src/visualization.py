@@ -116,7 +116,7 @@ def example_plots(out, rec, seg, cfg, train, metrics):
     freq = np.fft.rfftfreq(nfft, 1/bt1.FS)
     seq, stage = mfcc(seg, cfg, trace=True)
     i = len(seg.frames)//2
-    fr = np.arange(bt1.FRAME) / 16
+    fr = np.arange(seg.frames.shape[1]) / 16
     p = out[0]
     fig, ax = plt.subplots(figsize=(7, 3.1), layout="constrained")
     raw(ax, rec)
@@ -139,9 +139,9 @@ def example_plots(out, rec, seg, cfg, train, metrics):
     lo, hi = seg.thirds
     ax.plot(np.arange(lo, hi)/16, seg.x[lo:hi]/bt1.frame_gain(seg, True), color=COLORS[0])
     for k, pos in enumerate(seg.frame_starts):
-        ax.hlines(-3-(k%4)*.19, pos/16, (pos+bt1.FRAME)/16, color=COLORS[2], lw=1.6)
+        ax.hlines(-3-(k%4)*.19, pos/16, (pos+seg.frames.shape[1])/16, color=COLORS[2], lw=1.6)
     ax.set(xlabel="Thời gian gốc (ms)", ylabel="Biên độ / RMS",
-           title=f"{rec.name} · {len(seg.frame_starts)} khung 10 ms, dịch 2,5 ms")
+           title=f"{rec.name} · {len(seg.frame_starts)} khung {bt1.framing(cfg)[0]/16:g} ms, dịch {bt1.framing(cfg)[1]/16:g} ms")
     p.save(fig, "04_framing")
     p.line("05_fft_spectrum", "Độ lớn FFT của khung giữa", freq, stage["magnitude"][i], "Hz", "|FFT|")
     prototypes = bt1.centroids(train.fft[nfft], train.labels)
@@ -352,7 +352,7 @@ def sequence_plots(out, root, train, test, seq, metrics):
     return paired
 
 
-def dynamics(p, seq, metrics):
+def dynamics(p, seq, metrics, hop_ms):
     for i, (name, block, title) in enumerate((
         ("static",seq[:,:13],"MFCC tĩnh · 13 chiều"),
         ("delta",seq[:,13:26],"Delta bậc một · 13 chiều"),
@@ -363,7 +363,7 @@ def dynamics(p, seq, metrics):
     fig, axes = plt.subplots(3,1,figsize=(7.8,5.4),layout="constrained", sharex=True)
     for ax, block, label in zip(axes,(seq[:,:13],seq[:,13:26],seq[:,26:]),("Tĩnh","Delta","Delta-Delta")):
         for n, c in zip((1,2,3), COLORS):
-            ax.plot(np.arange(len(seq))*2.5,block[:,n],label=f"c{n}",color=c)
+            ax.plot(np.arange(len(seq))*hop_ms,block[:,n],label=f"c{n}",color=c)
         ax.set_ylabel(label)
     axes[0].legend(ncol=3, loc="upper right")
     axes[-1].set_xlabel("Thời gian tương đối (ms)")
@@ -477,6 +477,6 @@ def all_figures(root:Path, train, test, lock):
     seq=example_plots(out,train.records[i],train.segments[i],cfg,train,metrics)
     speaker_plots(out[1],train,root/"results",cfg["fft_reference"])
     sequence_plots(out,root,train,test,seq,metrics)
-    dynamics(out[4],seq,metrics)
+    dynamics(out[4],seq,metrics,bt1.framing(cfg)[1]/16)
     grid_plots(out[5],root,lock)
     final_plots(out,root,metrics,lock)

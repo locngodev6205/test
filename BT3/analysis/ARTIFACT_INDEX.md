@@ -1,5 +1,7 @@
 # Danh mục sản phẩm của snapshot ngày 10/12/2026
 
+> **Phiên bản hiện hành** dùng frame 25 ms (400 mẫu), hop 10 ms (160 mẫu), overlap 60%. Mô hình được chọn trên 7 fold Train là MFCC+Delta 26 chiều, 4 state, 1 Gaussian/state. Kết quả CV 124/140 (88,57%) và Test 58/70 (82,86%). Test đã được sử dụng trước đó. Xem [đối chứng framing](../experiments/framing_comparison/README.md), gồm khóa, mô hình, CSV, đồ thị và cách tái lập baseline. Các số liệu 10 ms / 2,5 ms bên dưới mô tả phiên bản lịch sử.
+
 | Sản phẩm | Vị trí | Nguồn và mục đích |
 |---|---|---|
 | Hướng dẫn và báo cáo | [README](../README.md), [REPORT](../REPORT.md) | Quy trình chạy và diễn giải thực nghiệm |

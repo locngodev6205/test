@@ -50,11 +50,11 @@ def indexed_matrix(path, array, row_letter, column_letter):
 
 
 def load(data=DEFAULT_DATA):
-    config = json.loads((BT3 / "config.json").read_text())
+    config = json.loads((BT3 / "config_10ms_2_5ms.json").read_text())
     lock = json.loads((BT3 / "results/locked.json").read_text())
     assert config == lock["config"] and config["mel_filters"] == N
     records = pre.load_split(Path(data), "Train")
-    segments = [pre.segment(r.signal) for r in records]
+    segments = [pre.segment(r.signal, frame_spec=pre.LEGACY_FRAMING) for r in records]
     traced = [mfcc(s, config, trace=True, dimensions=13, spectrum="power") for s in segments]
     official = [v for v, _ in traced]
     bands = [t["logmel"] for _, t in traced]
@@ -73,7 +73,7 @@ def load(data=DEFAULT_DATA):
     x = bands[example][k]
     np.testing.assert_allclose(x, [float(r["power_log"]) for r in historical], atol=1e-11, rtol=0)
     frame = dict(wav=records[example].name, index_1_based=k+1, start_ms=float(ms),
-                 length_ms=pre.FRAME*1000/pre.FS, n_frames=len(s.frames),
+                 length_ms=s.frames.shape[1]*1000/pre.FS, n_frames=len(s.frames),
                  spectrum="abs(rFFT)**2/512", dct_type=2, norm="ortho")
     alpha = np.full(N, np.sqrt(2/N))
     alpha[0] = 1/np.sqrt(N)

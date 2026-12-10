@@ -1,5 +1,7 @@
 # DCT trong MFCC của BT3 C1
 
+> Sản phẩm thực nghiệm này sử dụng framing 10 ms / 2,5 ms của BT3.
+
 Thực nghiệm dùng `01MDA/a.wav`, khung **11/21**, từ **515 đến 525 ms** theo thời gian WAV gốc. Vector đầu vào được đối chiếu với nhánh C1-Power đã lưu. Cấu hình gốc dùng FFT 512 một phía, phổ `|rFFT|²/512`, 26 lọc tam giác Slaney, rồi `10 log10(max(y, 10⁻¹⁰))` với ref = 1 và không cắt dải động. DCT-II có `norm="ortho"`, tính dọc theo chỉ số bộ lọc trong từng khung. [Vector 26 giá trị](results/log_mel_vector.csv) · [Cấu hình và khung](results/frame.json)
 
 ## Từ 26 giá trị Log-Mel đến 26 hệ số

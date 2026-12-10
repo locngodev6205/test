@@ -31,7 +31,9 @@ def mfcc(segment, config, trace=False, dimensions=39, *, spectrum="power"):
         raise ValueError(f"Loại phổ không hỗ trợ: {spectrum}")
     nfft = config["fft_reference"]
     frame = segment.frames / bt1.frame_gain(segment, True)
-    windowed = frame * bt1.WINDOW
+    if frame.shape[1] != bt1.framing(config)[0] or frame.shape[1] > nfft:
+        raise ValueError("Khung MFCC lệch cấu hình framing hoặc dài hơn NFFT")
+    windowed = frame * np.hamming(frame.shape[1])
     magnitude = np.abs(np.fft.rfft(windowed, n=nfft, axis=1))
     power = magnitude**2 / nfft
     bank = mel_bank(nfft, config["mel_filters"], config["mel_scale"])

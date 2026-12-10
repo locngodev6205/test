@@ -1,5 +1,7 @@
 # Nhận dạng nguyên âm độc lập người nói sử dụng đặc trưng MFCC và mô hình GMM-HMM
 
+> **Phiên bản hiện hành** dùng frame 25 ms (400 mẫu), hop 10 ms (160 mẫu), overlap 60%. Mô hình được chọn trên 7 fold Train là MFCC+Delta 26 chiều, 4 state, 1 Gaussian/state. Kết quả CV 124/140 (88,57%) và Test 58/70 (82,86%). Test đã được sử dụng trước đó. Xem [đối chứng framing](experiments/framing_comparison/README.md), gồm khóa, mô hình, CSV, đồ thị và cách tái lập baseline. Các số liệu 10 ms / 2,5 ms bên dưới mô tả phiên bản lịch sử.
+
 - **Học phần** Phân tích phổ và nhận dạng tiếng nói
 - **Lớp học phần** TODO mã lớp chính thức. Tên tệp đề ghi K23KTMT.
 - **Giảng viên hướng dẫn** TODO họ tên xác nhận từ lớp học.
@@ -17,7 +19,7 @@ python run.py --data /duong/dan/Dataset_vowels --phase train
 python run.py --data /duong/dan/Dataset_vowels --phase test
 ```
 
-Pha Train chạy cả 27 tổ hợp với 7 fold tách người nói và ghi `results/locked.json`. Pha Test đọc khóa, xác minh cấu hình và băm Train rồi mới mở Test, re-train và xuất mô hình, CSV, đồ thị, báo cáo, Excalidraw. Dùng `--phase all` để chạy liên tục, hoặc `--phase figures` để dựng lại hình và báo cáo từ kết quả đã lưu. Có thể đặt số tiến trình bằng `--workers`. Để giảm quá tải BLAS khi chạy nhiều worker, có thể đặt `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1` trước lệnh chạy.
+Pha Train khóa mô hình tại `experiments/framing_comparison/proposed_25ms_10ms/results/locked.json`. Pha Test kiểm tra khóa và băm Train trước khi đọc Test rồi xuất mô hình, kết quả và hình trong cùng thư mục cấu hình. Dùng `--profile 10ms` để tái lập baseline trong thư mục riêng. Dùng `--phase figures` để tái tạo các hình chính từ kết quả đã lưu.
 
 Mở các [notebook](notebooks) theo thứ tự 00–07. Notebook 05 chạy CV nếu chưa có khóa. Notebook 06 chạy Test và tạo hình nếu chưa có kết quả. Các notebook đã có dữ liệu sẽ đọc sản phẩm của lần chạy tương ứng. Có thể truyền đường dẫn chung cho Jupyter qua biến `BT3_DATA`.
 

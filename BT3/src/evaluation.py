@@ -44,7 +44,7 @@ class Samples:
 def read(root, split, cfg):
     records = bt1.load_split(root, split)
     t = perf_counter()
-    segments = [bt1.segment(r.signal) for r in records]
+    segments = [bt1.segment(r.signal, frame_spec=bt1.framing(cfg)) for r in records]
     times = {"preprocessing": (perf_counter() - t) * 1000}
     # Warm one call per method before measuring a median over the same real WAVs.
     mfcc(segments[0], cfg)
@@ -220,6 +220,8 @@ def final(train, test, spec, cfg, root, models_dir):
     models, train_ms, score_ms, dimensions, metrics = {}, {}, {}, {}, {}
     predicted, continuous, fit_history, diagnostics = {}, {}, {}, {}
     specs = {**HMM_BASELINES, "D": tuple(spec)}
+    if bt1.framing(cfg) != bt1.LEGACY_FRAMING:
+        specs["D_fixed"] = (13, 4, 1)
     val_ids = {key: tag(value) for key, value in specs.items()}
     val_ids.update(A=f"FFT{cfg['fft_reference']}", B="B")
     test_features = {n: f"FFT{n}" for n in bt1.FFTS}
@@ -256,7 +258,7 @@ def final(train, test, spec, cfg, root, models_dir):
             predicted[name] = np.asarray(LABELS)[continuous[name].argmax(axis=1)]
             score_ms[name] = timed(compute)
             table[experiment] = name
-        np.savez_compressed(models_dir / f"{name}.npz", labels=LABELS, spec=experiment,
+        np.savez_compressed(models_dir / f"{name}.npz", labels=LABELS, spec=experiment, frame_samples=bt1.framing(cfg),
                             **{f"{l}_{k}": arr for l, model in models[name].items()
                                for k, arr in arrays(model).items()})
     loso_rows = []

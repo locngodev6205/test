@@ -20,7 +20,7 @@ def make_figures(out, record, segment, cfg, metrics, folds):
     np.testing.assert_array_equal(a["windowed"],b["windowed"])
     np.testing.assert_array_equal(a["bank"],b["bank"])
     freq = np.fft.rfftfreq(cfg["fft_reference"],1/core.FS)
-    sample_ms = np.arange(core.FRAME)*1000/core.FS
+    sample_ms = np.arange(segment.frames.shape[1])*1000/core.FS
     start_ms = segment.frame_starts[k]*1000/core.FS
     caption = f"{record.name} · khung {k+1}/{len(segment.frames)} · bắt đầu {start_ms:g} ms"
     fig, axes = plt.subplots(1,2,figsize=(10.3,3.7),layout="constrained",sharey=True)

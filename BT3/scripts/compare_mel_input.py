@@ -25,7 +25,7 @@ LABELS = np.asarray(core.LABELS)
 
 def load(root, split, config):
     records = core.load_split(root, split)
-    segments = [core.segment(r.signal) for r in records]
+    segments = [core.segment(r.signal, frame_spec=core.LEGACY_FRAMING) for r in records]
     features = [mfcc(s, config, dimensions=13) for s in segments]
     return ev.Samples(records, segments, {}, features, {})
 
@@ -73,7 +73,7 @@ def main():
     out = ROOT / "outputs" / SECTION
     out.mkdir(parents=True, exist_ok=True)
     logging.getLogger("hmmlearn.base").setLevel(logging.ERROR)
-    config = json.loads((ROOT/"config.json").read_text())
+    config = json.loads((ROOT/"config_10ms_2_5ms.json").read_text())
     selected = json.loads((ROOT/"results/locked.json").read_text())
     if config != selected["config"]:
         raise ValueError("Cấu hình BT3 đã đổi so với C1 đã lưu.")

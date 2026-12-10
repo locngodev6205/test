@@ -1,5 +1,7 @@
 # Hạn chế đã biết
 
+> **Phiên bản hiện hành** dùng frame 25 ms (400 mẫu), hop 10 ms (160 mẫu), overlap 60%. Mô hình được chọn trên 7 fold Train là MFCC+Delta 26 chiều, 4 state, 1 Gaussian/state. Kết quả CV 124/140 (88,57%) và Test 58/70 (82,86%). Test đã được sử dụng trước đó. Xem [đối chứng framing](../experiments/framing_comparison/README.md), gồm khóa, mô hình, CSV, đồ thị và cách tái lập baseline. Các số liệu 10 ms / 2,5 ms bên dưới mô tả phiên bản lịch sử.
+
 - Đề mô tả 105/105 file. Corpus đã dùng có 140/70. Dữ liệu WAV không có trong kho chia sẻ.
 - Tập Test đã được dùng ở BT1. C1 có điểm Test cao hơn D, nhưng D được chọn bằng CV. Điểm CV của D được báo cáo trên chính các fold dùng để chọn cấu hình.
 - Một số lượt EM chạm số vòng tối đa hoặc có bước cuối giảm. Xem [chẩn đoán fold](../results/hmm_folds.csv) và [re-train](../results/final_diagnostics.json).

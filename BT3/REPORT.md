@@ -1,5 +1,7 @@
 # Từ phổ FFT đến MFCC và HMM trên dữ liệu BT3
 
+> **Phiên bản hiện hành** dùng frame 25 ms (400 mẫu), hop 10 ms (160 mẫu), overlap 60%. Mô hình được chọn trên 7 fold Train là MFCC+Delta 26 chiều, 4 state, 1 Gaussian/state. Kết quả CV 124/140 (88,57%) và Test 58/70 (82,86%). Test đã được sử dụng trước đó. Xem [đối chứng framing](experiments/framing_comparison/README.md), gồm khóa, mô hình, CSV, đồ thị và cách tái lập baseline. Các số liệu 10 ms / 2,5 ms bên dưới mô tả phiên bản lịch sử.
+
 Trên bộ Test 70 WAV đã dùng ở BT1, FFT đạt **64/70 (91,43%)**, MFCC + Mean đạt **62/70 (88,57%)**, và HMM được chọn bằng Train đạt **63/70 (90,00%)**. HMM chọn 13 chiều, 4 trạng thái, 1 Gaussian mỗi trạng thái. Kết quả đo trên tập WAV hiện có. [Bảng tổng hợp](results/summary.csv) · [Đồ thị](outputs/07_summary/01_accuracy_summary.png)
 
 ## 0. Audit và tái lập BT1
