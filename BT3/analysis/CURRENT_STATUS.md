@@ -5,3 +5,7 @@
 DCT Study ghi nhận Log-Mel 26 đạt 129/140 CV, nhưng chưa đánh giá nhánh đó trên một tập Test độc lập. Chưa hoàn thành đối chứng K-means và chưa xác nhận khả năng tổng quát trên corpus khác. [Hạn chế](KNOWN_ISSUES.md)
 
 Snapshot lấy từ workspace BT3 cạnh BT1 tại HEAD nguồn 8e1846b, gồm các tệp BT3 chưa commit ở repo nguồn.
+
+## Trực quan hóa bổ sung
+
+Đã hoàn thành hình Gaussian qua EM và hình c1/c2 theo frame. Tái lập D khớp chính xác tham số và log-likelihood đã lưu. [Checklist](LECTURER_REQUIREMENTS_CHECKLIST.md)

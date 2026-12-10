@@ -7,3 +7,7 @@
 - Các tài liệu tham khảo bên ngoài được dẫn trong [báo cáo](../REPORT.md). Liên kết đến tài liệu cục bộ và WAV cần workspace nguồn.
 - Không có slide PDF BT3 riêng trong các tệp nguồn BT3. Hai canvas Excalidraw đã lưu được đồng bộ.
 - Bỏ BT3/outputs.zip vì đã lưu thư mục outputs dưới dạng giải nén; giữ các PNG, CSV, JSON gốc. Kho dùng mã speaker của bộ dữ liệu trong dự đoán theo WAV; không kèm danh tính, PCM hoặc WAV.
+
+## Trực quan hóa bổ sung
+
+Hình c1/c2 là phép chiếu hai chiều. Ellipse 2σ biểu diễn covariance theo hai trục đó, chưa đủ để giải thích dự đoán 13 chiều. Bản thông báo 05/12 chưa có trong các tài liệu đã kiểm tra. Thông tin lớp, giảng viên và thành viên cần xác nhận.

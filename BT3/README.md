@@ -1,4 +1,9 @@
-# BT3 · MFCC và HMM cho năm nguyên âm
+# Nhận dạng nguyên âm độc lập người nói sử dụng đặc trưng MFCC và mô hình GMM-HMM
+
+- **Học phần** Phân tích phổ và nhận dạng tiếng nói
+- **Lớp học phần** TODO mã lớp chính thức. Tên tệp đề ghi K23KTMT.
+- **Giảng viên hướng dẫn** TODO họ tên xác nhận từ lớp học.
+- **Thành viên và GitHub** TODO điền danh sách chính thức, username và liên kết từng thành viên. Kho trung gian thuộc [locngodev6205](https://github.com/locngodev6205).
 
 BT3 là thực nghiệm độc lập, đặt cạnh BT1. Các hàm dùng chung được sao chép vào `src/preprocessing.py`. Hai bài có thể đọc cùng bộ WAV. BT3 tạo kết quả và mô hình trong chính thư mục của nó.
 
