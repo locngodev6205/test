@@ -1,0 +1,254 @@
+[
+  {
+    "title": "52 từ, 20 người nói và 5 fold độc lập",
+    "sub": "20 × 52 = 1.040 WAV · 46.355 frame sau phân đoạn",
+    "note": "Vào bài bằng một WAV thật. Mỗi fold giữ bốn người khác hẳn 16 người dùng fit. Tử số gộp từ dự đoán ngoài fold.",
+    "seconds": 28,
+    "assets": []
+  },
+  {
+    "title": "Giữ toàn bộ diễn biến phát âm của từ",
+    "sub": "O37 · “Bài” · giữ đoạn liên tục giữa hai biên hoạt động",
+    "note": "Chỉ hai đường ngưỡng riêng. Phần xanh là vùng giữ có đệm, tín hiệu cuối được chuẩn hóa theo RMS của chính vùng giữ.",
+    "seconds": 31,
+    "assets": [
+      "presentation_assets/02_preprocessing/edges.png"
+    ]
+  },
+  {
+    "title": "Biến đổi tín hiệu thành chuỗi T × 39",
+    "sub": "A07 · “Kế” · T = 48 · 16 kHz · hop 160 mẫu",
+    "note": "Theo dõi chiều dữ liệu qua cả hai hàng. T luôn là số frame. Ghép ba block 13 chiều theo cột và giữ đúng thứ tự thời gian.",
+    "seconds": 40,
+    "assets": [
+      "presentation_assets/03_mfcc/combined.png"
+    ]
+  },
+  {
+    "title": "Khởi tạo 9 pha ẩn từ chuỗi MFCC",
+    "sub": "VC007 · “Kế” · 20 WAV khi refit, 16 WAV mỗi fold fit",
+    "note": "Mỗi WAV chia chín đoạn liên tiếp bằng array_split. Gom cùng số pha từ nhiều speaker vào pool. Pha khởi tạo, posterior và Viterbi là ba đối tượng khác nhau.",
+    "seconds": 33,
+    "assets": [
+      "presentation_assets/04_initialization/phase_split.png"
+    ]
+  },
+  {
+    "title": "EM học lại Gaussian và xác suất chuyển",
+    "sub": "VC007 · snapshot vòng 0, 11, 21 · cùng miền c1–c2",
+    "note": "Chỉ vào thay đổi ellipse. E-step dùng forward–backward để ước lượng trách nhiệm mềm. M-step cập nhật transition, mean và variance có prior. Monitor dùng tolerance và trần vòng.",
+    "seconds": 33,
+    "assets": [
+      "presentation_assets/07_convergence/snapshots.png",
+      "presentation_assets/07_convergence/likelihood.png"
+    ]
+  },
+  {
+    "title": "52 HMM chấm cùng một chuỗi quan sát",
+    "sub": "E01 · “Chủ” · 47 × 39 · Mock fold 1, speaker E vắng mặt khi fit",
+    "note": "Forward cộng xác suất các đường; Viterbi truy đường tốt nhất để giải thích. Đọc top ba trên cùng WAV và nhấn mạnh argmax dùng Forward.",
+    "seconds": 37,
+    "assets": [
+      "presentation_assets/08_forward/trellis_E01.png",
+      "presentation_assets/09_viterbi/E01.png"
+    ]
+  },
+  {
+    "title": "9 state đồng hạng cao nhất, ít tham số hơn",
+    "sub": "24 cấu hình · 3–10 state × 1–3 Gaussian/state · cùng 5 fold",
+    "note": "Hai cấu hình cùng đúng 867 WAV. Khóa cấu hình ít tham số hơn, sau đó xem giới hạn EM cho thấy chênh một WAV.",
+    "seconds": 28,
+    "assets": []
+  },
+  {
+    "title": "867/1.040 WAV được nhận dạng đúng ngoài fold",
+    "sub": "S9_G1 · 83,37% · 20 speaker, mỗi người 52 WAV",
+    "note": "Đọc accuracy theo speaker rồi chỉ vào các ô nhầm lớn, mỗi ô là số WAV. Speaker I thấp nhất; kết quả cho thấy hiệu năng không đồng đều.",
+    "seconds": 26,
+    "assets": [
+      "presentation_assets/13_speaker_I/accuracy.png",
+      "experiments/selection/current/outputs/07_validation/confusion_focus.png"
+    ]
+  },
+  {
+    "title": "Speaker I: khác biệt âm học và lỗi tập trung",
+    "sub": "S9_G1: 10/52 · chẩn đoán Top-K và bỏ block dùng baseline S7_G2 fold 2",
+    "note": "Trọng tâm phổ thấp hơn và hạng nhãn thật thay đổi. Khi bỏ từng block chỉ đếm đảo thứ tự nhãn thật và top-1 cũ. Chưa xác định nguyên nhân.",
+    "seconds": 28,
+    "assets": [
+      "presentation_assets/13_speaker_I/spectral_centroid_hz.png",
+      "presentation_assets/13_speaker_I/top_k.png"
+    ]
+  },
+  {
+    "title": "Chốt S9_G1: giảm tham số, CV tăng nhẹ",
+    "sub": "52 HMM đã refit toàn Train · Test chính thức chờ dữ liệu giảng viên",
+    "note": "Mô hình mới giảm 35,75 phần trăm tham số và tăng ba WAV đúng OOF. Speaker I không đổi. Mock phục vụ diễn tập CLI trước khi có dữ liệu thi.",
+    "seconds": 26,
+    "assets": []
+  },
+  {
+    "title": "Test chính thức · điền tại buổi thi",
+    "sub": "Chờ WAV và nhãn từ giảng viên",
+    "note": "Điền số phát hiện, đọc được, chấm được và có nhãn. Mẫu số accuracy là số WAV chấm được có nhãn hợp lệ.",
+    "seconds": 0,
+    "assets": []
+  },
+  {
+    "title": "STE và đệm biên",
+    "sub": "O37 · hai ngưỡng, hai vai trò",
+    "note": "Vạch đứt đứng là biên hoạt động. Cờ hậu kiểm sử dụng khung hoàn toàn ngoài vùng có STE ít nhất 1% đỉnh. Bốn cột là 538, 74, 23, 16; O37 vẫn bị gắn cờ.",
+    "seconds": 0,
+    "assets": [
+      "presentation_assets/02_preprocessing/edges.png",
+      "outputs/01_preprocessing/edge_margin_audit.png"
+    ]
+  },
+  {
+    "title": "Framing, Hamming và rFFT",
+    "sub": "A07 · 400 mẫu/frame · hop 160 · overlap 240",
+    "note": "Nhân Hamming trên 400 mẫu. 112 mẫu đệm cho rFFT 512 điểm; 257 bin từ 0 đến 8 kHz, bước 31,25 Hz. Padding làm dày lưới bin.",
+    "seconds": 0,
+    "assets": [
+      "presentation_assets/03_mfcc/framing.png",
+      "presentation_assets/03_mfcc/power.png"
+    ]
+  },
+  {
+    "title": "Mel Filter Bank và DCT-II",
+    "sub": "A07 · 257 bin → 26 dải → 13 hệ số tĩnh",
+    "note": "Mel Slaney nhân power với ma trận 26 × 257. Trục lọc theo Hz, log theo dB. DCT-II trực chuẩn trên 26 giá trị Log-Mel, giữ c0–c12.",
+    "seconds": 0,
+    "assets": [
+      "presentation_assets/03_mfcc/mel.png",
+      "presentation_assets/03_mfcc/dct.png"
+    ]
+  },
+  {
+    "title": "Delta và Delta-Delta có thay số",
+    "sub": "A07 · c1 tại năm tâm frame · bước 10 ms",
+    "note": "Delta ≈ 0,501; Delta-Delta ≈ −0,646. Mẫu số 10 là 2(1²+2²). Delta-Delta áp dụng cùng hồi quy lên chuỗi Delta; biên lặp frame cuối hoặc đầu.",
+    "seconds": 0,
+    "assets": [
+      "presentation_assets/03_mfcc/delta.png",
+      "presentation_assets/03_mfcc/delta_delta.png"
+    ]
+  },
+  {
+    "title": "Gaussian diagonal lúc khởi tạo",
+    "sub": "VC007 · pool của S1, S5 và S9",
+    "note": "Điểm là observation Train. Dấu cộng là mean. Ellipse bán trục một SD theo c1–c2; covariance chéo bằng 0. Giá trị mean và variance có trên poster.",
+    "seconds": 0,
+    "assets": [
+      "presentation_assets/04_initialization/gaussians.png"
+    ]
+  },
+  {
+    "title": "Topology HMM và transition matrix",
+    "sub": "VC007 · 9 state · start ở S1",
+    "note": "Hàng là state nguồn, cột là đích. Khởi tạo 0,65 / 0,35 và state cuối hấp thụ. So với xác suất đã fit bên phải.",
+    "seconds": 0,
+    "assets": [
+      "presentation_assets/05_hmm_topology/transition.png",
+      "presentation_assets/05_hmm_topology/topology.png"
+    ]
+  },
+  {
+    "title": "E-step và M-step",
+    "sub": "Posterior A07 dùng tham số cuối của VC007",
+    "note": "Cột là frame, hàng là state, màu là gamma. Mỗi cột tổng 1. Pool khởi tạo dùng chia đều; posterior mềm dùng forward–backward. M-step có prior.",
+    "seconds": 0,
+    "assets": [
+      "presentation_assets/06_em_training/posterior.png",
+      "presentation_assets/06_em_training/loop.png"
+    ]
+  },
+  {
+    "title": "Mean, variance và transition qua 21 vòng",
+    "sub": "VC007 · S1, S5 và S9",
+    "note": "Vòng 0 là khởi tạo. Ba đường màu theo state, vẽ mean c1, variance c1 và self-loop. Likelihood monitor đánh giá trước cập nhật của vòng.",
+    "seconds": 0,
+    "assets": [
+      "presentation_assets/07_convergence/parameter_tracks.png",
+      "presentation_assets/07_convergence/likelihood.png"
+    ]
+  },
+  {
+    "title": "Forward trellis của E01",
+    "sub": "Mock fold 1 · Chủ · log α trên bốn frame đầu",
+    "note": "State chưa tới được để trống. logsumexp gộp đường tự lặp và tiến state. Tổng ở frame cuối được −3700,77 và trùng điểm lưu.",
+    "seconds": 0,
+    "assets": [
+      "presentation_assets/08_forward/trellis_E01.png",
+      "presentation_assets/08_forward/scores_E01.png"
+    ]
+  },
+  {
+    "title": "J02: nhãn thật Về, dự đoán Hủy",
+    "sub": "Mock fold 1 · 57 × 39 · margin 119,64",
+    "note": "Hủy −4898,40; Về −5018,04. Trục score đã trừ max; Viterbi minh họa đường của HMM Hủy. Margin chưa được hiệu chuẩn xác suất.",
+    "seconds": 0,
+    "assets": [
+      "presentation_assets/08_forward/scores_J02.png",
+      "presentation_assets/09_viterbi/J02.png"
+    ]
+  },
+  {
+    "title": "Phân bố từ trong không gian c1–c2",
+    "sub": "S9_G1 · ellipse từ bundle refit toàn Train",
+    "note": "Trái Kế/Tiếp có nhầm OOF. Phải Xóa/Thổ địa đạt 20/20 OOF. Ellipse 1σ, dấu cộng là mean. Hai chiều không đủ suy ra độ tách 39 chiều.",
+    "seconds": 0,
+    "assets": [
+      "presentation_assets/10_feature_distribution/confused.png",
+      "presentation_assets/10_feature_distribution/correct.png"
+    ]
+  },
+  {
+    "title": "Đối chứng topology và giới hạn EM",
+    "sub": "OOF dùng cùng 5 fold · hội tụ xem riêng trên toàn Train",
+    "note": "Các đường theo số state và ba mức mixture. S9_G1 có 36.920 = 52 × (78 × 9 + 8) tham số. 45/100 vòng cho 867/866 đúng. 41/52 refit dừng ngưỡng ở 45; CV dừng ngưỡng 218/260.",
+    "seconds": 0,
+    "assets": [
+      "experiments/extended_states/figures/extended_grid.png",
+      "experiments/em_iteration_study/figures/iterations.png"
+    ]
+  },
+  {
+    "title": "Confusion Matrix đầy đủ",
+    "sub": "S9_G1 · 1.040 dự đoán ngoài fold",
+    "note": "Hàng nhãn thật, cột dự đoán theo mã VC. Màu là số WAV. Đường chéo có 867 WAV. Dùng hình vector gốc để phóng to 52 nhãn.",
+    "seconds": 0,
+    "assets": [
+      "experiments/selection/current/outputs/07_validation/confusion.png"
+    ]
+  },
+  {
+    "title": "Speaker I: waveform và mức tín hiệu",
+    "sub": "Đối chiếu I51 với A51 · cùng nhãn U",
+    "note": "Biên xanh từ VAD. Spectrogram chung thang dB, MFCC chung thang màu. RMS trong/ngoài là tỷ số theo biên VAD. Chưa có căn chỉnh thủ công để kết luận mất âm.",
+    "seconds": 0,
+    "assets": [
+      "experiments/speaker_I_analysis/figures/segments_VC051.png",
+      "presentation_assets/13_speaker_I/region_to_edge_rms_db.png"
+    ]
+  },
+  {
+    "title": "Speaker I: đích lỗi, variance và độ nhạy",
+    "sub": "Baseline S7_G2 · Fold 2 · 42 WAV sai",
+    "note": "Mỗi điểm là một WAV sai. X là biên thật–top-1 cũ trên mỗi frame, y là biên sau khi bỏ block. Trên 0 là đảo thứ tự, không đồng nghĩa đúng top-1 mới.",
+    "seconds": 0,
+    "assets": [
+      "presentation_assets/13_speaker_I/prediction_targets.png",
+      "experiments/speaker_I_analysis/figures/block_sensitivity.png"
+    ]
+  },
+  {
+    "title": "Speaker I: tham số các HMM dự đoán nhiều",
+    "sub": "Baseline S7_G2 · Fold 2",
+    "note": "So median variance, mixture weight và self-loop của Thổ địa, Trước và các lớp khác. Hộp mô tả phân bố tham số, chưa xác định cơ chế gây nhầm.",
+    "seconds": 0,
+    "assets": [
+      "experiments/speaker_I_analysis/figures/overpredicted_parameters.png"
+    ]
+  }
+]
