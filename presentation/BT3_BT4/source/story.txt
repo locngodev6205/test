@@ -1,0 +1,62 @@
+Nhận dạng nguyên âm độc lập người nói|35|BT3 · 5 nhãn · Train 28 người / 140 WAV · Test 14 người / 70 WAV|BT3/src/evaluation.py
+Ở Bài 3, mỗi tệp chứa một nguyên âm trong năm lớp a, e, i, o, u. Nhóm tách theo người nói để mô hình phải nhận dạng giọng chưa gặp khi fit. Bài 1 gom phổ FFT thành một vector và chọn centroid gần nhất. Bài 3 giữ cả chuỗi MFCC, rồi cho năm mô hình chấm cùng một chuỗi. Em bắt đầu từ chỗ chuỗi đó được tạo như thế nào.
+~
+Từ waveform đến chuỗi MFCC + Delta|55|Ví dụ 01MDA/a.wav · 4 frame sau khi giữ 1/3 giữa|BT3/src/feature_extraction.py
+Từ WAV 16 kHz, nhóm bỏ DC, phân đoạn và giữ một phần ba giữa. Sau RMS, mỗi frame có 400 mẫu và dịch 160 mẫu. Hamming giảm tác động ở biên. FFT 512 điểm cho 257 bin một phía, từ DC đến Nyquist. Ta lấy power rồi đưa qua 26 bộ lọc Mel để gom năng lượng lân cận thành 26 dải. Log nén dải động, DCT trực chuẩn cho hệ số cepstrum. Giữ 13 hệ số tĩnh và ghép 13 Delta tính riêng trong WAV. Ví dụ này có bốn hàng, nên đầu vào HMM là ma trận bốn nhân 26.
+~
+Năm GMM-HMM chấm cùng một chuỗi|43|M26_S4_G1 · 4 state · 1 Gaussian/state · covariance đường chéo|BT3/src/hmm_model.py
+Mỗi nguyên âm có một HMM riêng. Với chuỗi bốn frame, mỗi hàng là một vector 26 chiều. Topology buộc bắt đầu ở state một, rồi tự lặp hoặc tiến sang state kế tiếp. Mỗi state dùng một Gaussian, tức GMM với một thành phần. Mean mô tả vị trí trung tâm, variance theo chiều mô tả độ phân tán. Forward cộng đóng góp từ các đường hợp lệ và so điểm năm lớp. Viterbi chỉ truy một đường tốt nhất để minh họa state.
+~
+EM học lại Gaussian và xác suất chuyển|42|M26_S4_G1 · refit trên Train · ví dụ /a/|BT3/experiments/framing_comparison/proposed_25ms_10ms/outputs/09_gmm_convergence
+Ở hình trên, các ellipse cho thấy Gaussian của từng state dịch như thế nào qua các vòng. Trong E-step, mô hình dùng tham số hiện tại để ước lượng trách nhiệm của từng state đối với frame và từng chuyển trạng thái. M-step cập nhật mean, variance và xác suất dựa trên các trách nhiệm đó. Đồ thị dưới theo dõi tham số và likelihood. Mô hình dừng theo ngưỡng cải thiện hoặc giới hạn 45 vòng. Bước likelihood giảm cũng được ghi riêng, vì EM có prior và monitor quan sát likelihood.
+~
+Hai chiều MFCC giúp nhìn vùng chồng lấn|35|c1–c2 là hình chiếu của 26 chiều · bên phải là Test 70 WAV|BT3/experiments/framing_comparison/proposed_25ms_10ms/outputs/10_vowel_distributions
+Mỗi điểm ở bên trái là một frame Train chiếu lên c1 và c2. Ellipse cho thấy mean và variance của Gaussian trong hình chiếu. Hai nhãn có thể chồng lấn ở đây, trong khi mô hình còn dùng 24 chiều khác và thứ tự frame. Ma trận bên phải đọc hàng là nhãn thật, cột là nhãn đoán. Nhóm dùng ma trận để đếm lỗi, còn hình chiếu giúp đặt câu hỏi xem cụm nào gần nhau.
+~
+Framing đổi cả số quan sát lẫn thang Delta|42|27 cấu hình mỗi framing · cùng 7 fold tách theo người nói|BT3/experiments/framing_comparison
+Bên trái là cùng một WAV với hai cách chia frame. Trên toàn bộ Train và Test, số frame giảm từ 6.793 xuống 1.454. Bán kính Delta vẫn là hai frame, nhưng theo thời gian tăng từ 5 lên 20 mili giây. Nhóm chạy 27 tổ hợp cho mỗi framing. Với 25/10, cấu hình 26 chiều, bốn state và một Gaussian đạt CV cao nhất. Vì hai thông số framing thay đổi cùng nhau, so sánh này cho thấy tác động kết hợp của chúng.
+~
+BT3: cấu hình thắng CV giảm điểm trên Test|39|Test đã được dùng trước đó · D khóa theo CV trên Train|BT3/experiments/framing_comparison/comparison.csv
+D cũ đạt 89,29 phần trăm CV và 90 phần trăm Test. D chính thức đạt 88,57 phần trăm CV và 82,86 phần trăm Test. Nhánh C1 lại đạt 94,29 phần trăm Test với framing mới, nên thứ hạng ở Test khác CV. Nhóm giữ cấu hình đã khóa và báo cáo rõ kết quả này. D mới dùng nhiều tham số hơn dù có ít frame hơn. Đây là đánh đổi trên bộ dữ liệu hiện tại, từ đó nhóm chuyển sang từ rời rạc ở Bài 4.
+~
+Từ năm nguyên âm đến 52 từ rời rạc|28|BT4 · 20 speaker A–T · 1.040 WAV · 46.355 frame|BT4/results/dataset_summary.json
+Bài 4 mở rộng sang 52 nhãn từ, mỗi người nói có một bản thu cho mỗi nhãn. Mỗi lớp có một HMM riêng. Một từ có phần đầu, thân và cuối, nên ta giữ vùng dài hơn thay vì chỉ lấy một phần ba giữa. Đặc trưng có 39 chiều gồm MFCC, Delta và Delta-Delta. Năm fold chia theo speaker, mỗi fold giữ bốn người để đánh giá.
+~
+BT4 giữ cả vùng phát âm của từ|45|Cùng cấu hình 25/10 ms · giữ vùng liên tục và đệm 100 ms mỗi biên|BT4/results/edge_margin_audit.csv
+Hình bên trái có waveform, năng lượng ngắn hạn và phổ thời gian của từ Bài. Ta giữ vùng liên tục giữa hai mốc năng lượng, cộng thêm đệm ở hai đầu, để cả đoạn yếu bên trong còn trong chuỗi. Cột bên phải đếm WAV có cửa sổ ngoài vùng vẫn đạt từ một phần trăm đỉnh STE. Từ 0 đến 100 mili giây, số cờ giảm từ 538 còn 23. Thêm lên 150 còn 16 nhưng giữ thêm khoảng lặng. Cờ chỉ cho biết bản thu nên được xem lại.
+~
+52 HMM, mỗi từ một mô hình|34|Mô hình cuối S9_G1 · 9 state · 1 Gaussian/state · tối đa 45 vòng|BT4/src/hmm_model.py
+Mỗi WAV đi qua phân đoạn rồi tạo ma trận T nhân 39. Cả 52 HMM chấm chuỗi đó và argmax chọn điểm cao nhất. Hình Viterbi dưới minh họa một lộ trình state có thứ tự theo thời gian. Ta chưa có nhãn âm vị để gán tên cho từng state. So với mô hình cũ, số state tăng lên chín nhưng số Gaussian mỗi state giảm từ hai xuống một, nên tổng số Gaussian và tổng số tham số đều giảm.
+~
+Lưới 24 cấu hình chọn 9 state|44|3–10 state × 1–3 Gaussian/state · OOF trên cùng năm fold|BT4/experiments/extended_states/ranking.csv
+Trên heatmap, mỗi ô là accuracy từ dự đoán ngoài fold. Lưới cũ dừng ở bảy state nên nhóm mở rộng đến mười để kiểm tra biên. Với một Gaussian, chín và mười state cùng đúng 867 WAV. Chín state ít tham số hơn nên thắng tiêu chí phụ. Đường bên phải cũng cho thấy thêm mixture không làm kết quả tăng đều. Nhiều state hoặc mixture sẽ chia số frame của mỗi từ thành nhiều phần, nên số quan sát dùng để ước lượng từng Gaussian có thể giảm.
+~
+EM 100 vòng ổn định hơn, CV gần như giữ nguyên|40|Đối chứng giữ topology, seed, tolerance và pipeline|BT4/experiments/em_iteration_study/ranking.csv
+Khi nâng giới hạn lên 100, nhiều mô hình dừng theo ngưỡng hơn và các đường likelihood của những từ chạm mốc 45 còn có thể tăng. Nhưng trên CV, S7_G2 vẫn đúng 864 WAV ở cả hai mức. S9_G1 đổi từ 867 xuống 866. Likelihood đo độ phù hợp với dữ liệu của từng HMM, còn accuracy so quyết định trên người nói ngoài tập fit. Chênh một WAV không đủ để suy ra 45 vòng luôn tốt hơn, nhưng với tiêu chí đã đặt nhóm giữ 45.
+~
+BT4 đúng 867/1.040 WAV ngoài fold|35|S9_G1 · CV 83,37% · 52 lớp|BT4/experiments/selection/validation_confusion.csv
+Ở ma trận, hàng là từ thật và cột là từ dự đoán. Đường chéo tập trung phần lớn WAV đúng. Biểu đồ bên phải cho thấy accuracy thay đổi đáng kể giữa các speaker, dù mỗi người đều có 52 WAV. Speaker I ở mức 10 trên 52, trong khi có người đúng toàn bộ. Đây là kết quả ngoài fold của S9_G1. Khoảng chênh giữa người nói là lý do nhóm phân tích sâu speaker I.
+~
+Speaker I: điểm thấp và lỗi tập trung|50|Kết quả sâu dùng baseline S7_G2 · fold 2 · I vắng mặt khi fit|BT4/experiments/speaker_I_analysis/ANALYSIS.md
+Speaker I đúng 10 trên 52. Trong phân tích baseline fold hai, hạng thật nằm trong top ba ở 24 WAV và top năm ở 29 WAV. Tỷ số RMS trong ngoài và trọng tâm phổ của I đều thấp hơn median nhóm còn lại, nhưng đó chưa phải bằng chứng về microphone hay giọng. Thổ địa và Trước là hai nhãn bị đoán quá nhiều. Khi bỏ từng block trong phép chấm chẩn đoán, MFCC tĩnh đảo thứ tự 12 cặp, nhiều nhất trong ba block. Đó là đảo thứ tự cặp điểm, chưa phải 12 dự đoán đúng. Nhóm chưa xác định nguyên nhân chính xác.
+~
+Chốt mô hình và chuẩn bị Test tại lớp|36|S9_G1 · giảm 35,75% tham số · 52 HMM đã refit toàn Train|BT4/experiments/selection/README.md
+Nhóm chốt chín state, một Gaussian, giới hạn 45 vòng. CV tăng nhẹ và số tham số giảm gần 36 phần trăm. Mock fold một tăng từ 175 lên 179 trên 208 WAV, còn kết quả speaker I giữ nguyên. Khi có thư mục Test, CLI nạp bundle đã khóa và xuất dự đoán, score, confusion cùng số tệp hợp lệ. Phần Test thật sẽ được điền sau khi nhận dữ liệu, nên điểm Mock chỉ minh họa kiểm thử end-to-end.
+~
+Test chính thức · điền tại buổi thi|0|Chờ dữ liệu Test có nhãn từ giảng viên|BT4/QUICK_TEST.md
+Sau khi nhận dữ liệu, chạy lệnh trong hướng dẫn và điền số WAV phát hiện, số chấm hợp lệ, số đúng, accuracy và thời gian. Chèn confusion matrix do CLI tạo và ghi mẫu số của accuracy.
+~
+Phụ lục · Mel, DCT và đặc trưng động|0|Công thức dùng trong pipeline thực tế|BT3/src/feature_extraction.py
+Chỉ vào mỗi công thức để giải thích phép biến đổi từ power 257 bin sang 26 năng lượng Mel, log và DCT. Delta là hồi quy trên hai frame mỗi phía. Delta-Delta lặp phép tính trên Delta.
+~
+Phụ lục · Gaussian, EM, Forward và Viterbi|0|Cùng topology · ba câu hỏi khác nhau|BT4/src/recognition.py
+Gaussian cung cấp mật độ phát xạ, EM học tham số, Forward tính điểm của cả mô hình, Viterbi lấy một đường tốt nhất. Với covariance đường chéo, ellipse song song trục trong hình chiếu hệ số gốc.
+~
+Phụ lục · 54 tổ hợp BT3|0|OOF (%) · hai framing, mỗi framing 27 tổ hợp|BT3/experiments/framing_comparison
+Mỗi panel đặt số chiều theo hàng và state theo nhóm cột. Ba giá trị trong ô lần lượt là một, hai, ba Gaussian. Hai panel dùng cùng fold, theo hai framing.
+~
+Phụ lục · Điểm Forward trên một WAV thật|0|BT3 · 32MTP/a.wav · M26_S4_G1|BT3/experiments/framing_comparison/proposed_25ms_10ms/results/test_predictions.csv
+Bảng giữ năm điểm trên cùng một WAV, nên có thể so sánh trực tiếp để chọn điểm lớn nhất. Dấu âm không có nghĩa mô hình sai. Đây là log-likelihood, chưa phải xác suất hậu nghiệm.
+~
+Phụ lục · Speaker I: đối chiếu và độ nhạy|0|Baseline S7_G2 · fold 2 · không refit khi bỏ block|BT4/experiments/speaker_I_analysis
+Cùng nhãn U được đặt cạnh nhau để so waveform, STE, phổ và MFCC. Biểu đồ thứ hai xét 42 WAV baseline đoán sai, ở mỗi WAV chỉ so nhãn thật với nhãn thắng ban đầu. Điểm trên đường ngang 0 nghĩa là cặp đảo thứ tự.
